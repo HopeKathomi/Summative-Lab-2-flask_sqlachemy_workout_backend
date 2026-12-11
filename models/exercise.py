@@ -6,3 +6,5 @@ class Exercise(db.Model):
     name = db.Column(db.String, nullable=False)
     category = db.Column(db.String, nullable=False)
     equipment_needed = db.Column(db.String, nullable=False)
+
+    workout = db.relationship("WorkoutExercise", back_populates = "exercise")
