@@ -15,6 +15,13 @@ db.init_app(app)
 migrate = Migrate(app, db)
 work_out_schema = WorkoutSchema()
 
+@app.route("/workouts", methods=["GET"])
+def GetWorkout():
+    data = Workout.query.all()
+    workout_data = work_out_schema.dump(data, many=True)
+    return jsonify({"created workouts: " : workout_data})
+
+
 @app.route("/workouts", methods=["POST"])
 def CreateWorkout():
     data = request.get_json()
