@@ -16,6 +16,7 @@ db.init_app(app)
 migrate = Migrate(app, db)
 work_out_schema = WorkoutSchema()
 
+#workout routes
 @app.route("/workouts", methods=["GET"])
 def GetWorkout():
     data = Workout.query.all()
@@ -78,7 +79,7 @@ def AddExerciseToWorkout(workout_id, exercise_id):
         # Instantiate schema and validate user data
         workout_exercise_schema = WorkoutExerciseSchema()
         workout_exercise_data = workout_exercise_schema.load(data)
-        
+
         workout_exercise = WorkoutExercise(
             workout=workout,
             exercise=exercise,
@@ -105,10 +106,8 @@ def AddExerciseToWorkout(workout_id, exercise_id):
     except ValidationError as error:
         return jsonify({"error": error.messages}), 400
 
-    except Exception as error:
-        db.session.rollback()
-        return jsonify({"error": str(error)}), 500
-    
+
+
 
 if __name__ == '__main__':
     app.run(debug=True)
