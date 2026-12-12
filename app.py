@@ -2,6 +2,7 @@ from flask import Flask, jsonify, request
 from flask_migrate import Migrate
 from db_connection import db
 from schemas.workout_schema import WorkoutSchema
+from schemas.workout_exercise_schema import WorkoutExerciseSchema
 from models.workout import Workout
 from models.exercise import Exercise
 from models.workoutexercises import WorkoutExercise
@@ -21,14 +22,15 @@ def GetWorkout():
     workout_data = work_out_schema.dump(data, many=True)
     return jsonify({"created workouts: " : workout_data})
 
-@app.route("/workouts/<int:id>")
+@app.route("/workouts/<int:id>", methods=["GET"])
 def GetSpecificWorkout(id):
-    data = db.session.get(Workout, id)
+    workout = db.session.get(Workout, id)
 
-    if data is None:
+    if workout is None:
         return jsonify({"error": "Workout cannot be found"}), 404
     
-    workout_data = work_out_schema.dump(data)
+    workout_data = work_out_schema.dump(workout)
+
     return jsonify({"Workout found: " : workout_data})
 
 
@@ -56,6 +58,56 @@ def DeleteWorkout(id):
     db.session.delete(data)
     db.session.commit()
     return jsonify({"message" : f"Workout id-{id} deleted"}),200
+
+@app.route("/workouts/<int:workout_id>/exercises/<int:exercise_id>/workout_exercises", methods=["POST"])
+def AddExerciseToWorkout(workout_id, exercise_id):
+
+    workout = db.session.get(Workout, workout_id)
+
+    if workout is None:
+        return jsonify({"error": "Workout not found"}), 404
+
+    exercise = db.session.get(Exercise, exercise_id)
+
+    if exercise is None:
+        return jsonify({"error": "Exercise not found"}), 404
+
+    data = request.get_json()
+
+    try:
+        # Instantiate schema and validate user data
+        workout_exercise_schema = WorkoutExerciseSchema()
+        workout_exercise_data = workout_exercise_schema.load(data)
+        
+        workout_exercise = WorkoutExercise(
+            workout=workout,
+            exercise=exercise,
+            reps=workout_exercise_data["reps"],
+            sets=workout_exercise_data["sets"],
+            duration_seconds=workout_exercise_data.get("duration_seconds")
+        )
+
+        db.session.add(workout_exercise)
+        db.session.commit()
+
+        return jsonify({
+            "message": "Exercise added to workout successfully",
+            "data": {
+                "workout_id": workout.id,
+                "exercise_id": exercise.id,
+                "exercise_name": exercise.name,
+                "reps": workout_exercise.reps,
+                "sets": workout_exercise.sets,
+                "duration_seconds": workout_exercise.duration_seconds
+            }
+        }), 201
+
+    except ValidationError as error:
+        return jsonify({"error": error.messages}), 400
+
+    except Exception as error:
+        db.session.rollback()
+        return jsonify({"error": str(error)}), 500
     
 
 if __name__ == '__main__':

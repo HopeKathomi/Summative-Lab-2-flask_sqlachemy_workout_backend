@@ -1,4 +1,5 @@
 from marshmallow import Schema, fields, validate
+from .exercise_schema import ExerciseSchema
 
 class WorkoutExerciseSchema(Schema):
     id = fields.Integer(dump_only=True)
@@ -7,3 +8,4 @@ class WorkoutExerciseSchema(Schema):
     reps = fields.Integer(validate = validate.Range(min=1))
     sets = fields.Integer(validate = validate.Range(min=1))
     duration_seconds = fields.Integer(validate = validate.Range(min=30))
+    exercise = fields.Nested(ExerciseSchema)
