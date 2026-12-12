@@ -1,11 +1,15 @@
 from flask import Flask, jsonify, request
 from flask_migrate import Migrate
 from db_connection import db
-from schemas.workout_schema import WorkoutSchema
-from schemas.workout_exercise_schema import WorkoutExerciseSchema
+
+from schemas import WorkoutSchema
+from schemas import ExerciseSchema
+from schemas import WorkoutExerciseSchema
+
 from models.workout import Workout
 from models.exercise import Exercise
 from models.workoutexercises import WorkoutExercise
+
 from marshmallow import ValidationError
 from datetime import datetime
 
@@ -15,6 +19,7 @@ app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///workout_application_database.
 db.init_app(app)
 migrate = Migrate(app, db)
 work_out_schema = WorkoutSchema()
+exercise_schema = ExerciseSchema()
 
 #workout routes
 @app.route("/workouts", methods=["GET"])
@@ -64,7 +69,6 @@ def DeleteWorkout(id):
 def AddExerciseToWorkout(workout_id, exercise_id):
 
     workout = db.session.get(Workout, workout_id)
-
     if workout is None:
         return jsonify({"error": "Workout not found"}), 404
 
@@ -72,7 +76,7 @@ def AddExerciseToWorkout(workout_id, exercise_id):
 
     if exercise is None:
         return jsonify({"error": "Exercise not found"}), 404
-
+    
     data = request.get_json()
 
     try:
@@ -107,7 +111,26 @@ def AddExerciseToWorkout(workout_id, exercise_id):
         return jsonify({"error": error.messages}), 400
 
 
+@app.route("/exercises", methods=["GET"])
+def get_exercises():
 
+    exercises = Exercise.query.all()
+    exercises_data = exercise_schema.dump(exercises, many=True)
+
+    return jsonify({
+        "exercises": exercises_data
+    }), 200
+
+@app.route("/exercises/<int:id>", methods=["GET"])
+def get_specific_exercise(id):
+
+    exercise = db.session.get(Exercise, id)
+    if exercise is None:
+        return jsonify({"error": "Exercise not found"}), 404
+
+    exercise_data = exercise_schema.dump(exercise)
+
+    return jsonify({"exercise": exercise_data}), 200
 
 if __name__ == '__main__':
     app.run(debug=True)
