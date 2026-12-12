@@ -134,7 +134,7 @@ def get_specific_exercise(id):
 
 @app.route("/exercises", methods=["POST"])
 def create_exercise():
-    data = request.get_json(silent=True)
+    data = request.get_json()
 
     if not data:
         return jsonify({"error": "Request body must contain JSON data"}), 400
@@ -145,8 +145,7 @@ def create_exercise():
         db.session.add(exercise)
         db.session.commit()
         return jsonify({
-            "message": "Exercise created successfully",
-            "exercise": exercise_schema.dump(exercise)
+            "message": exercise_schema.dump(exercise)
         }), 201
 
     except ValidationError as error:
@@ -160,20 +159,12 @@ def delete_exercise(id):
     if exercise is None:
         return jsonify({"error": "Exercise not found"}), 404
 
-    associated_records = WorkoutExercise.query.filter_by(
-        exercise_id=id
-    ).all()
-
-    for record in associated_records:
-        db.session.delete(record)
-
     db.session.delete(exercise)
     db.session.commit()
 
     return jsonify({
-        "message": "Exercise and associated workout records deleted successfully",
+        "message": "Exercise deleted successfully",
         "exercise_id": id,
-        "deleted_associations": len(associated_records)
     }), 200
 
 if __name__ == '__main__':
