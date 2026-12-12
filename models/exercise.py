@@ -7,4 +7,4 @@ class Exercise(db.Model):
     category = db.Column(db.String, nullable=False)
     equipment_needed = db.Column(db.String, nullable=False)
 
-    workout = db.relationship("WorkoutExercise", back_populates = "exercise")
+    workout_exercises = db.relationship("WorkoutExercise", back_populates = "exercise")

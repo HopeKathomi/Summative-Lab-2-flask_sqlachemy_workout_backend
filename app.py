@@ -121,16 +121,60 @@ def get_exercises():
         "exercises": exercises_data
     }), 200
 
+
 @app.route("/exercises/<int:id>", methods=["GET"])
 def get_specific_exercise(id):
-
     exercise = db.session.get(Exercise, id)
     if exercise is None:
         return jsonify({"error": "Exercise not found"}), 404
 
     exercise_data = exercise_schema.dump(exercise)
-
     return jsonify({"exercise": exercise_data}), 200
+
+
+@app.route("/exercises", methods=["POST"])
+def create_exercise():
+    data = request.get_json(silent=True)
+
+    if not data:
+        return jsonify({"error": "Request body must contain JSON data"}), 400
+
+    try:
+        validated_data = exercise_schema.load(data)
+        exercise = Exercise(**validated_data)
+        db.session.add(exercise)
+        db.session.commit()
+        return jsonify({
+            "message": "Exercise created successfully",
+            "exercise": exercise_schema.dump(exercise)
+        }), 201
+
+    except ValidationError as error:
+        return jsonify({"error": error.messages}), 400
+
+
+@app.route("/exercises/<int:id>", methods=["DELETE"])
+def delete_exercise(id):
+    exercise = db.session.get(Exercise, id)
+
+    if exercise is None:
+        return jsonify({"error": "Exercise not found"}), 404
+
+    associated_records = WorkoutExercise.query.filter_by(
+        exercise_id=id
+    ).all()
+
+    for record in associated_records:
+        db.session.delete(record)
+
+    db.session.delete(exercise)
+    db.session.commit()
+
+    return jsonify({
+        "message": "Exercise and associated workout records deleted successfully",
+        "exercise_id": id,
+        "deleted_associations": len(associated_records)
+    }), 200
 
 if __name__ == '__main__':
     app.run(debug=True)

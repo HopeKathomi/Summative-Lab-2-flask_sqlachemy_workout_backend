@@ -18,5 +18,5 @@ class WorkoutExercise(db.Model):
 
     exercise = db.relationship(
         "Exercise",
-        back_populates="workout"
+        back_populates="workout_exercises"
     )
