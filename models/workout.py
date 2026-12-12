@@ -10,4 +10,4 @@ class Workout(db.Model):
     notes = db.Column(db.String(200))
 
     exercises = db.relationship("WorkoutExercise", back_populates = "workout", cascade = "all, delete-orphan")
-
+    

@@ -21,6 +21,16 @@ def GetWorkout():
     workout_data = work_out_schema.dump(data, many=True)
     return jsonify({"created workouts: " : workout_data})
 
+@app.route("/workouts/<int:id>")
+def GetSpecificWorkout(id):
+    data = db.session.get(Workout, id)
+
+    if data is None:
+        return jsonify({"error": "Workout cannot be found"}), 404
+    
+    workout_data = work_out_schema.dump(data)
+    return jsonify({"Workout found: " : workout_data})
+
 
 @app.route("/workouts", methods=["POST"])
 def CreateWorkout():
@@ -38,8 +48,14 @@ def CreateWorkout():
     except ValidationError as error:
         return jsonify({"Validation error on workout schema:", error.messages}),400
 
-    
-    
+@app.route("/workouts/<int:id>", methods=["DELETE"])
+def DeleteWorkout(id):
+    data = db.session.get(Workout, id)
+    if data is None:
+        return jsonify({"error": "Workout cannot be found"}), 404
+    db.session.delete(data)
+    db.session.commit()
+    return jsonify({"message" : f"Workout id-{id} deleted"}),200
     
 
 if __name__ == '__main__':
