@@ -21,25 +21,25 @@ with app.app_context():
         equipment_needed="None"
     )
 
-    bench_press = Exercise(
-        name="Bench Press",
-        category="Chest",
-        equipment_needed="Barbell"
+    skipping = Exercise(
+        name="skipping",
+        category="arms and legs",
+        equipment_needed="rope"
     )
 
     db.session.add_all([
         pushups,
         squats,
-        bench_press
+        skipping
     ])
 
     db.session.flush()
 
 
-    push_day = Workout(
+    legs = Workout(
         date=date(2026, 12, 10),
         duration_minutes=45,
-        notes="Upper body training"
+        notes="Lower body training"
     )
 
     full_body = Workout(
@@ -49,7 +49,7 @@ with app.app_context():
     )
 
     db.session.add_all([
-        push_day,
+        legs,
         full_body
     ])
 
@@ -59,25 +59,25 @@ with app.app_context():
     workout_exercises = [
 
         WorkoutExercise(
-            workout=push_day,
+            workout=legs,
             exercise=pushups,
             sets=3,
-            reps=12,
+            reps=13,
             duration_seconds = 300
         ),
 
         WorkoutExercise(
-            workout=push_day,
-            exercise=bench_press,
+            workout=legs,
+            exercise=skipping,
             sets=4,
-            reps=10,
+            reps=16,
             duration_seconds = 420
         ),
 
         WorkoutExercise(
             workout=full_body,
             exercise=pushups,
-            sets=3,
+            sets=6,
             reps=15,
             duration_seconds = 480
         ),
@@ -85,8 +85,8 @@ with app.app_context():
         WorkoutExercise(
             workout=full_body,
             exercise=squats,
-            sets=3,
-            reps=12,
+            sets=4,
+            reps=10,
             duration_seconds = 540
         )
     ]
